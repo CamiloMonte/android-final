@@ -2,219 +2,280 @@ package com.adso.senaaccess
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-// Importa tus colores
 import com.adso.senaaccess.ui.theme.DarkBg
 import com.adso.senaaccess.ui.theme.NeonGreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen() {
-    // Scaffold es la estructura ideal para pantallas que tienen barra superior e inferior
+
+    // Detecta orientación del dispositivo
+    val configuration = LocalConfiguration.current
+    val isLandscape = configuration.screenWidthDp > configuration.screenHeightDp
+
     Scaffold(
         containerColor = DarkBg,
+
+        // Barra superior
         topBar = {
             TopAppBar(
                 title = {
-                    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center
+                    ) {
                         Image(
-                            painter = painterResource(id = R.drawable.logo_sena), // Tu logo del SENA
-                            contentDescription = "SENA Logo",
+                            painter = painterResource(id = R.drawable.logo_sena),
+                            contentDescription = "Logo",
                             modifier = Modifier.size(45.dp),
                             colorFilter = ColorFilter.tint(NeonGreen)
                         )
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = { /* Abrir menú lateral */ }) {
-                        Icon(imageVector = Icons.Default.Menu, contentDescription = "Menú", tint = Color.White)
+                    IconButton(onClick = { }) {
+                        Icon(Icons.Default.Menu, contentDescription = null, tint = Color.White)
                     }
                 },
                 actions = {
-                    IconButton(onClick = { /* Ver notificaciones */ }) {
-                        Icon(imageVector = Icons.Default.Notifications, contentDescription = "Notificaciones", tint = Color.White)
+                    IconButton(onClick = { }) {
+                        Icon(Icons.Default.Notifications, contentDescription = null, tint = Color.White)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
             )
         },
+
+        // Barra inferior
         bottomBar = {
             DashboardBottomNavigation()
         }
-    ) { paddingValues ->
-        // Contenido principal de la pantalla
-        Box(
+
+    ) { padding ->
+
+        // Contenedor principal con scroll
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Icono flotante superior izquierdo (Nube)
+
+            // Botón flotante superior
             IconButton(
-                onClick = { /* Acción de la nube */ },
+                onClick = { },
                 modifier = Modifier
-                    .padding(16.dp)
                     .size(50.dp)
                     .border(2.dp, NeonGreen, CircleShape)
-                    .background(Color.Transparent)
             ) {
                 Icon(
                     imageVector = Icons.Default.CloudSync,
-                    contentDescription = "Sincronizar",
-                    tint = NeonGreen,
-                    modifier = Modifier.size(28.dp)
+                    contentDescription = null,
+                    tint = NeonGreen
                 )
             }
 
-            // Tarjeta Central (Perfil y Botones)
-            Card(
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(horizontal = 32.dp)
-                    .fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.Transparent), // Fondo transparente
-                border = BorderStroke(1.dp, NeonGreen.copy(alpha = 0.6f)) // Borde verde sutil
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 32.dp, horizontal = 24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Layout responsive según orientación
+            if (isLandscape) {
+
+                // Modo horizontal: usar Row con weight para evitar que se oculten elementos
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    // Foto de Perfil
-                    Box(
-                        modifier = Modifier
-                            .size(100.dp)
-                            .border(3.dp, NeonGreen, CircleShape) // Borde neón brillante
-                            .padding(6.dp) // Espacio entre el borde y la foto
-                            .clip(CircleShape)
-                            .background(Color.White),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Person,
-                            contentDescription = "Foto de perfil",
-                            modifier = Modifier.size(80.dp),
-                            tint = Color.LightGray
-                        )
-                    }
 
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // Nombre del usuario
-                    Text(
-                        text = "LAURA MEDINA",
-                        color = Color.White,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold
+                    ProfileCard(
+                        modifier = Modifier.weight(1f)
                     )
 
-                    Spacer(modifier = Modifier.height(32.dp))
-
-                    // Botones de acción
-                    ActionOutlineButton(text = "REGISTRO DE ACCESO", icon = Icons.Default.VpnKey)
-                    Spacer(modifier = Modifier.height(16.dp))
-                    ActionOutlineButton(text = "REPORTE DE NOVEDADES", icon = Icons.Default.WarningAmber)
-                    Spacer(modifier = Modifier.height(16.dp))
-                    ActionOutlineButton(text = "REPORTE AL INSTRUCTOR", icon = Icons.Default.AssignmentInd)
-
-                    Spacer(modifier = Modifier.height(32.dp))
-
-                    // Botón Cerrar Sesión
-                    TextButton(onClick = { /* Volver al login */ }) {
-                        Text(
-                            text = "CERRAR SESION",
-                            color = NeonGreen,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 16.sp
-                        )
-                    }
+                    ActionsColumn(
+                        modifier = Modifier.weight(1f)
+                    )
                 }
+
+            } else {
+
+                // Modo vertical
+                ProfileCard(
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                ActionsColumn(
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // Botón cerrar sesión
+            TextButton(onClick = { }) {
+                Text(
+                    text = "CERRAR SESIÓN",
+                    color = NeonGreen,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            Spacer(modifier = Modifier.height(30.dp))
         }
     }
 }
 
-// Componente reutilizable para los botones de la tarjeta
+
+// Tarjeta de perfil reutilizable
+@Composable
+fun ProfileCard(modifier: Modifier = Modifier) {
+
+    Card(
+        modifier = modifier,
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        border = BorderStroke(1.dp, NeonGreen)
+    ) {
+
+        Column(
+            modifier = Modifier.padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+
+            // Imagen de perfil
+            Box(
+                modifier = Modifier
+                    .size(90.dp)
+                    .border(3.dp, NeonGreen, CircleShape)
+                    .clip(CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Person,
+                    contentDescription = null,
+                    tint = Color.LightGray,
+                    modifier = Modifier.size(70.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Text(
+                text = "LAURA MEDINA",
+                color = Color.White,
+                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp
+            )
+        }
+    }
+}
+
+
+// Columna de acciones (botones)
+@Composable
+fun ActionsColumn(modifier: Modifier = Modifier) {
+
+    Column(modifier = modifier) {
+
+        ActionOutlineButton("REGISTRO DE ACCESO", Icons.Default.VpnKey)
+        Spacer(modifier = Modifier.height(12.dp))
+
+        ActionOutlineButton("REPORTE DE NOVEDADES", Icons.Default.WarningAmber)
+        Spacer(modifier = Modifier.height(12.dp))
+
+        ActionOutlineButton("REPORTE AL INSTRUCTOR", Icons.Default.AssignmentInd)
+    }
+}
+
+
+// Botón personalizado reutilizable
 @Composable
 fun ActionOutlineButton(text: String, icon: ImageVector) {
+
     OutlinedButton(
-        onClick = { /* Acción del botón */ },
+        onClick = { },
         modifier = Modifier
             .fillMaxWidth()
             .height(55.dp),
         shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, NeonGreen),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonGreen)
+        border = BorderStroke(1.dp, NeonGreen)
     ) {
+
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Start // Alinea ícono a la izquierda
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(24.dp))
-            Spacer(modifier = Modifier.width(16.dp))
-            Text(text = text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+
+            Icon(icon, contentDescription = null, tint = NeonGreen)
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            Text(
+                text = text,
+                color = NeonGreen,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold
+            )
         }
     }
 }
 
-// Componente para la barra de navegación inferior
+
+// Barra de navegación inferior
 @Composable
 fun DashboardBottomNavigation() {
+
     NavigationBar(
         containerColor = DarkBg,
-        tonalElevation = 0.dp,
-        modifier = Modifier.border(width = 1.dp, color = Color.DarkGray.copy(alpha = 0.3f)) // Borde sutil superior
+        tonalElevation = 0.dp
     ) {
+
         NavigationBarItem(
-            icon = { Icon(Icons.Default.Badge, contentDescription = "Registro") },
-            label = { Text("Registro de\nacceso", fontSize = 10.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center) },
             selected = true,
-            onClick = { },
+            onClick = {},
+            icon = { Icon(Icons.Default.Badge, contentDescription = null) },
+            label = { Text("Registro") },
             colors = NavigationBarItemDefaults.colors(
                 selectedIconColor = NeonGreen,
                 selectedTextColor = NeonGreen,
-                indicatorColor = Color.Transparent // Quita la píldora de fondo por defecto
+                indicatorColor = Color.Transparent
             )
         )
+
         NavigationBarItem(
-            icon = { Icon(Icons.Default.Person, contentDescription = "Perfil") },
-            label = { Text("Perfil", fontSize = 10.sp) },
             selected = false,
-            onClick = { },
-            colors = NavigationBarItemDefaults.colors(
-                unselectedIconColor = Color.Gray,
-                unselectedTextColor = Color.Gray
-            )
+            onClick = {},
+            icon = { Icon(Icons.Default.Person, contentDescription = null) },
+            label = { Text("Perfil") }
         )
+
         NavigationBarItem(
-            icon = { Icon(Icons.Default.History, contentDescription = "Historial") },
-            label = { Text("Historial de\nacceso", fontSize = 10.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center) },
             selected = false,
-            onClick = { },
-            colors = NavigationBarItemDefaults.colors(
-                unselectedIconColor = Color.Gray,
-                unselectedTextColor = Color.Gray
-            )
+            onClick = {},
+            icon = { Icon(Icons.Default.History, contentDescription = null) },
+            label = { Text("Historial") }
         )
     }
 }

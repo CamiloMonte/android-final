@@ -2,9 +2,9 @@ package com.adso.senaaccess
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -12,14 +12,17 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
-// Importamos tus colores personalizados (NeonGreen, DarkBg, etc.)
 import com.adso.senaaccess.ui.theme.*
 
+// 🔹 Modelo de tabs
 data class AuthTab(val label: String, val iconRes: Int)
 
+
+// 🔹 TABBAR (EL TUYO)
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun AuthTabBar(pagerState: PagerState) {
+
     val scope = rememberCoroutineScope()
 
     val tabs = listOf(
@@ -28,11 +31,11 @@ fun AuthTabBar(pagerState: PagerState) {
     )
 
     NavigationBar(
-        // Aplicamos DarkBg para que se funda con el fondo del Login
         containerColor = DarkBg,
-        tonalElevation = 0.dp // Quitamos la elevación para un look más moderno y plano
+        tonalElevation = 0.dp
     ) {
         tabs.forEachIndexed { index, tab ->
+
             val isSelected = pagerState.currentPage == index
 
             NavigationBarItem(
@@ -46,7 +49,6 @@ fun AuthTabBar(pagerState: PagerState) {
                     Text(
                         text = tab.label,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                        // El texto de la etiqueta también cambia a neón si está seleccionado
                         color = if (isSelected) NeonGreen else Color.Gray
                     )
                 },
@@ -58,17 +60,42 @@ fun AuthTabBar(pagerState: PagerState) {
                     )
                 },
                 colors = NavigationBarItemDefaults.colors(
-                    // Icono seleccionado en negro para que resalte sobre la "píldora" verde
                     selectedIconColor = Color.Black,
-                    // La "píldora" de selección será tu verde neón
                     indicatorColor = NeonGreen,
-                    // El texto seleccionado
                     selectedTextColor = NeonGreen,
-                    // Colores cuando no está seleccionado
                     unselectedIconColor = Color.Gray,
                     unselectedTextColor = Color.Gray
                 )
             )
         }
+    }
+}
+
+
+// 🔹 PANTALLA QUE USA EL TABBAR (IMPORTANTE)
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun AuthScreen(onNavigateToDashboard: () -> Unit) {
+
+    val pagerState = rememberPagerState(pageCount = { 2 })
+
+    Column(modifier = Modifier.fillMaxSize()) {
+
+        // 🔽 CONTENIDO
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.weight(1f)
+        ) { page ->
+
+            when (page) {
+                0 -> LoginTab(
+                    onLoginSuccess = onNavigateToDashboard // 👈 conecta con MainActivity
+                )
+                1 -> Register()
+            }
+        }
+
+        // 🔽 TABBAR
+        AuthTabBar(pagerState)
     }
 }
